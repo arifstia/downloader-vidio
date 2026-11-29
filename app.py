@@ -286,6 +286,14 @@ def sitemap_xml():
     return body, 200, {"Content-Type": "application/xml; charset=utf-8"}
 
 
+@app.get("/googlef9f3b82d29a00625.html")
+def google_verification():
+    return send_file(
+        os.path.join(BASE_DIR, "googlef9f3b82d29a00625.html"),
+        mimetype="text/html",
+    )
+
+
 @app.post("/api/info")
 def api_info():
     url, err = normalize_url((request.get_json(silent=True) or {}).get("url"))
