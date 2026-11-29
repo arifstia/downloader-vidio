@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: downloader-vidio
+    env: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_PIN
+        sync: false
