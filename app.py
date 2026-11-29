@@ -7,7 +7,7 @@ import uuid
 from urllib.parse import urlparse
 
 import yt_dlp
-from flask import Flask, Response, abort, jsonify, render_template, request, send_file
+from flask import Flask, abort, jsonify, render_template, request, send_file
 from werkzeug.utils import secure_filename
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -16,23 +16,6 @@ os.makedirs(DOWNLOAD_DIR, exist_ok=True)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
-
-PIN = os.environ.get("APP_PIN", "").strip()
-
-
-@app.before_request
-def require_pin():
-    if not PIN or request.endpoint == "static":
-        return None
-    auth = request.authorization
-    if auth and auth.password == PIN:
-        return None
-    return Response(
-        "Masukkan PIN untuk membuka Downloader vidio.",
-        401,
-        {"WWW-Authenticate": 'Basic realm="Downloader vidio"'},
-    )
-
 
 TASKS = {}
 INFO_CACHE = {}

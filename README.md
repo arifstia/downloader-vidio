@@ -9,7 +9,7 @@ app_port: 5000
 
 Website pengunduh video multi-platform berbasis Flask dan `yt-dlp`. Tempel link, lihat info videonya, pilih format dan kualitas, lalu unduh. Progresnya kelihatan langsung di halaman.
 
-Akses produksi dilindungi PIN lewat environment variable `APP_PIN` di Render.
+Akses produksi terbuka untuk umum, tanpa login.
 
 ## Fitur
 
@@ -37,20 +37,13 @@ chmod +x jalankan.sh
 
 Buka `http://localhost:5000` di browser. Kalau dijalankan di HP Termux, alamatnya tetap `localhost:5000` selama browser dan server di perangkat yang sama. Untuk diakses dari perangkat lain, ganti `host` di `app.py` sesuai IP jaringan.
 
-Kalau mau memasang PIN lokal:
-
-```bash
-APP_PIN=pin_kamu ./jalankan.sh
-```
-
 ## Deploy
 
 `render.yaml` sudah menyiapkan Render Blueprint berbasis Docker. File `Dockerfile` memasang ffmpeg, sedangkan gunicorn dipakai sebagai server produksi.
 
 1. Push repo ke GitHub.
 2. Di Render: **New → Blueprint**, pilih repo ini.
-3. Isi `APP_PIN` waktu diminta.
-4. Deploy. Alamatnya mengikuti nama service di `render.yaml`.
+3. Deploy. Alamatnya mengikuti nama service di `render.yaml`.
 
 ## Catatan
 
