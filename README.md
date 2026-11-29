@@ -53,6 +53,16 @@ Buka `http://localhost:5000` di browser. Kalau dijalankan di HP Termux, alamatny
 
 Tombol **Run workflow** di tab Actions juga bisa dipakai kalau mau cek sekarang juga.
 
+### Agar muncul di Google
+
+1. Buka [Google Search Console](https://search.google.com/search-console) dan verifikasi alamat `https://downloader-vidio.onrender.com` (cara termudah: **URL prefix** lalu ikuti petunjuk verifikasi).
+2. Di menu **Sitemaps**, kirim `sitemap.xml`. File ini sudah disajikan situs di `https://downloader-vidio.onrender.com/sitemap.xml`.
+3. Buka alamat utama di **URL Inspection**, lalu klik **Request indexing**.
+4. Sebarkan linknya di GitHub, media sosial, atau situs lain. Google menemukan halaman baru lewat tautan.
+5. Tunggu beberapa hari sampai minggu. Pengajuan indeks bukan jaminan langsung muncul, apalagi langsung ranking atas.
+
+Situs sudah menyediakan `robots.txt`, `sitemap.xml`, canonical URL, dan meta description. Ranking tetap bergantung pada kualitas dan tautan masuk, bukan cuma meta tag.
+
 ### Catatan
 
 - File masuk ke folder `downloads/` dan otomatis dibersihkan setelah 3 jam.
@@ -116,6 +126,16 @@ Open `http://localhost:5000` in your browser. On Termux, the address stays `loca
 `.github/workflows/update-ytdlp.yml` runs every day at 03:00 UTC. It checks the latest yt-dlp version on PyPI. If it differs from the version in `requirements.txt`, the workflow commits and pushes the change itself. Render then rebuilds automatically because of the push to `main`. No manual push from your phone is needed.
 
 You can also use the **Run workflow** button in the Actions tab to check immediately.
+
+### Getting discovered on Google
+
+1. Open [Google Search Console](https://search.google.com/search-console) and verify `https://downloader-vidio.onrender.com` (the simplest route is **URL prefix**, then follow the verification steps).
+2. Under **Sitemaps**, submit `sitemap.xml`. The site already serves it at `https://downloader-vidio.onrender.com/sitemap.xml`.
+3. Open the homepage in **URL Inspection**, then click **Request indexing**.
+4. Share the link on GitHub, social media, or other sites. Google finds new pages through links.
+5. Wait a few days to a few weeks. Requesting indexing is not a guarantee of immediate inclusion, let alone a top ranking.
+
+The site already provides `robots.txt`, `sitemap.xml`, a canonical URL, and a meta description. Ranking still depends on content quality and incoming links, not just meta tags.
 
 ### Notes
 
