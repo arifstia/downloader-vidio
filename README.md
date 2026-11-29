@@ -3,7 +3,7 @@ sdk: docker
 app_port: 5000
 ---
 
-# Downloader vidio
+# Downloader video
 
 **Link final / Live URL:** https://downloader-vidio.onrender.com
 
