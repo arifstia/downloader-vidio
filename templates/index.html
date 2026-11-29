@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Downloader video — Pengunduh Video Multi-Platform</title>
+  <title data-i18n="pageTitle">Downloader video — Pengunduh Video Multi-Platform</title>
   <meta name="description" content="Downloader video: unduh video dan audio dari YouTube, TikTok, Instagram, Facebook, dan situs lainnya. Pilih MP4, WebM, MP3, atau M4A sesuai kualitas yang kamu mau. Tanpa daftar, tanpa iklan.">
   <link rel="canonical" href="https://downloader-vidio.onrender.com/">
   <meta property="og:type" content="website">
@@ -46,35 +46,38 @@
   <main class="shell">
     <header class="topbar">
       <div class="brand"><span class="brand-mark">D</span> Downloader video</div>
-      <div class="badge-lokal">Terbuka untuk umum · tanpa daftar</div>
+      <div class="lang-switch" role="group" aria-label="Bahasa / Language">
+        <button type="button" class="lang-btn active" data-lang="id" aria-pressed="true">ID</button>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <div class="badge-lokal" data-i18n="badge">Terbuka untuk umum · tanpa daftar</div>
     </header>
 
     <section class="hero">
-      <p class="eyebrow">PENGUNDUH VIDEO</p>
-      <h1>Tempel linknya.<br><span>Pilih kualitasnya.</span></h1>
+      <p class="eyebrow" data-i18n="eyebrow">PENGUNDUH VIDEO</p>
+      <h1><span data-i18n="heroTitle1">Tempel linknya.</span><br><span class="accent" data-i18n="heroTitle2">Pilih kualitasnya.</span></h1>
       <p class="lede">
         <span class="platform-inline"><svg class="brand-logo logo-yt"><use href="#logo-youtube"/></svg>YouTube</span>,
         <span class="platform-inline"><svg class="brand-logo logo-tt"><use href="#logo-tiktok"/></svg>TikTok</span>,
         <span class="platform-inline"><svg class="brand-logo"><use href="#logo-instagram"/></svg>Instagram</span>,
-        <span class="platform-inline"><svg class="brand-logo logo-fb"><use href="#logo-facebook"/></svg>Facebook</span>,
-        dan banyak lagi. Nggak perlu daftar, nggak ada iklan.
+        <span class="platform-inline"><svg class="brand-logo logo-fb"><use href="#logo-facebook"/></svg>Facebook</span><span data-i18n="ledeTail">, dan banyak lagi. Nggak perlu daftar, nggak ada iklan.</span>
       </p>
     </section>
 
     <section class="card">
       <form id="urlForm">
-        <label for="urlInput">Link video</label>
+        <label for="urlInput" data-i18n="urlLabel">Link video</label>
         <div class="input-row">
           <input id="urlInput" type="text" inputmode="url" placeholder="https://..." autocomplete="off" spellcheck="false">
-          <button type="button" class="btn btn-ghost" id="pasteBtn">Tempel</button>
-          <button type="submit" class="btn btn-primary" id="checkBtn">Cek video</button>
+          <button type="button" class="btn btn-ghost" id="pasteBtn" data-i18n="paste">Tempel</button>
+          <button type="submit" class="btn btn-primary" id="checkBtn" data-i18n="check">Cek video</button>
         </div>
       </form>
       <div class="error-box" id="errorBox" hidden></div>
     </section>
 
     <section class="card info-card" id="infoSection" hidden>
-      <div class="thumb-wrap"><img id="thumb" alt="Thumbnail video"></div>
+      <div class="thumb-wrap"><img id="thumb" alt="Thumbnail video" data-i18n-alt="thumbAlt"></div>
       <div class="info-text">
         <span class="chip" id="platform">Video</span>
         <h2 id="videoTitle"></h2>
@@ -84,24 +87,24 @@
 
     <section class="card" id="formatSection" hidden>
       <div class="section-head">
-        <h3>Pilih format</h3>
-        <span class="hint">Klik salah satu, lalu tekan unduh</span>
+        <h3 data-i18n="chooseFormat">Pilih format</h3>
+        <span class="hint" data-i18n="formatHint">Klik salah satu, lalu tekan unduh</span>
       </div>
-      <h4>Video</h4>
+      <h4 data-i18n="video">Video</h4>
       <div class="format-grid" id="videoFormats"></div>
-      <h4>Audio</h4>
+      <h4 data-i18n="audio">Audio</h4>
       <div class="format-grid" id="audioFormats"></div>
-      <button class="btn btn-primary btn-wide" id="downloadBtn" disabled>Unduh sekarang</button>
+      <button class="btn btn-primary btn-wide" id="downloadBtn" data-i18n="downloadNow" disabled>Unduh sekarang</button>
     </section>
 
     <section class="card" id="progressSection" hidden>
       <div class="section-head">
-        <h3>Sedang diunduh</h3>
-        <button class="btn btn-text" id="cancelBtn">Batalkan</button>
+        <h3 data-i18n="downloading">Sedang diunduh</h3>
+        <button class="btn btn-text" id="cancelBtn" data-i18n="cancel">Batalkan</button>
       </div>
       <div class="progress-line">
         <span id="progressPercent">0%</span>
-        <span id="progressPhase">Menyiapkan...</span>
+        <span id="progressPhase" data-i18n="preparing">Menyiapkan...</span>
       </div>
       <div class="track"><div class="fill" id="progressFill"></div></div>
       <div class="stats">
@@ -113,12 +116,12 @@
 
     <section class="card success-card" id="resultSection" hidden>
       <div class="success-icon">✓</div>
-      <h3>Berhasil diunduh</h3>
+      <h3 data-i18n="downloadSuccess">Berhasil diunduh</h3>
       <p class="file-name" id="resultName"></p>
       <p class="file-size" id="resultSize"></p>
       <div class="result-actions">
-        <a class="btn btn-primary" id="saveBtn" href="#" download>Simpan ke perangkat</a>
-        <button class="btn btn-ghost" id="againBtn">Unduh video lain</button>
+        <a class="btn btn-primary" id="saveBtn" href="#" download data-i18n="save">Simpan ke perangkat</a>
+        <button class="btn btn-ghost" id="againBtn" data-i18n="another">Unduh video lain</button>
       </div>
     </section>
 
@@ -129,7 +132,7 @@
         <span class="platform-inline"><svg class="brand-logo"><use href="#logo-instagram"/></svg>Instagram</span> ·
         <span class="platform-inline"><svg class="brand-logo logo-fb"><use href="#logo-facebook"/></svg>Facebook</span> ·
         <span class="platform-inline"><svg class="brand-logo logo-x"><use href="#logo-x"/></svg>X</span> ·
-        dan lainnya
+        <span data-i18n="andMore">dan lainnya</span>
       </div>
       <p>© 2027 arif_sepsi</p>
     </footer>
