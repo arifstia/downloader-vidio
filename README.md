@@ -45,6 +45,12 @@ Buka `http://localhost:5000` di browser. Kalau dijalankan di HP Termux, alamatny
 2. Di Render: **New → Blueprint**, pilih repo ini.
 3. Deploy. Alamatnya mengikuti nama service di `render.yaml`.
 
+## Pembaruan yt-dlp otomatis
+
+`.github/workflows/update-ytdlp.yml` jalan tiap hari pukul 03.00 UTC. Workflow ini mengecek versi terbaru yt-dlp di PyPI. Kalau beda dengan versi di `requirements.txt`, workflow yang commit dan push sendiri. Render lalu rebuild otomatis karena ada push ke `main`. Tidak perlu push manual dari HP.
+
+Tombol **Run workflow** di tab Actions juga bisa dipakai kalau mau cek sekarang juga.
+
 ## Catatan
 
 - File masuk ke folder `downloads/` dan otomatis dibersihkan setelah 3 jam.
