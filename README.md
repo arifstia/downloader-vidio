@@ -12,10 +12,8 @@ Website downloader video dan audio berbasis `yt-dlp`. Antarmuka memakai React + 
 - Menampilkan thumbnail, judul, kanal, durasi, platform, dan perkiraan ukuran file.
 - Memilih format yang benar-benar tersedia dari sumber: Best Available, 360p sampai 2160p, M4A, MP3, dan WAV.
 - Menggabungkan video + audio dengan FFmpeg dan menampilkan progres, kecepatan, serta sisa waktu secara langsung.
-- Membatalkan proses, menyimpan file, melihat riwayat milik sendiri, memproses ulang, dan menghapus riwayat.
+- Membatalkan proses, menyimpan file, melihat riwayat, memproses ulang, dan menghapus riwayat.
 - File dibersihkan otomatis setelah 3 jam (bisa diatur lewat `RETENTION_HOURS`).
-
-Riwayat dipisah per pengunjung. Server memberi cookie anonim `uvd_sid` (httpOnly, SameSite=Lax) saat pertama kali membuka situs, tanpa login. Riwayat, pembatalan, progres, dan file hanya bisa diakses oleh pemilik session itu.
 
 Pakai hanya untuk konten milikmu atau konten yang boleh kamu unduh.
 

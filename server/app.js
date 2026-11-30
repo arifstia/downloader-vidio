@@ -4,15 +4,12 @@ import rateLimit from "express-rate-limit";
 import { CONFIG } from "./config.js";
 import { assertPublicUrl, cleanFilename, validateFormatId } from "./security.js";
 import { analyze, friendlyError, ytDlpVersion } from "./ytdlp.js";
-import { startDownload, cancelDownload, getTask, isOwner, subscribe, outputPathFor } from "./downloader.js";
+import { startDownload, cancelDownload, getTask, subscribe, outputPathFor } from "./downloader.js";
 import { store } from "./store.js";
-import { session } from "./session.js";
 
 const app = express();
 app.disable("x-powered-by");
-app.set("trust proxy", 1);
 app.use(express.json({ limit: "32kb" }));
-app.use(session);
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -70,7 +67,6 @@ app.post("/api/download", apiLimiter, async (req, res) => {
       platform: String(req.body?.platform || "Web").slice(0, 80),
       label: String(req.body?.label || formatId).slice(0, 80),
       resolution: String(req.body?.resolution || "").slice(0, 40),
-      userId: req.userId,
     });
     res.status(202).json(task);
   } catch (error) {
@@ -79,9 +75,7 @@ app.post("/api/download", apiLimiter, async (req, res) => {
 });
 
 app.get("/api/download/:id/progress", (req, res) => {
-  if (!isOwner(req.params.id, req.userId) || !getTask(req.params.id)) {
-    return res.status(404).json({ error: "Proses tidak ditemukan." });
-  }
+  if (!getTask(req.params.id)) return res.status(404).json({ error: "Proses tidak ditemukan." });
   const unsubscribe = subscribe(req.params.id, res);
   const heartbeat = setInterval(() => res.write(": ping\n\n"), 15000);
   res.on("close", () => {
@@ -91,28 +85,24 @@ app.get("/api/download/:id/progress", (req, res) => {
 });
 
 app.post("/api/download/:id/cancel", (req, res) => {
-  if (!isOwner(req.params.id, req.userId)) {
-    return res.status(404).json({ error: "Proses tidak ditemukan." });
-  }
   const ok = cancelDownload(req.params.id);
   if (!ok) return res.status(404).json({ error: "Proses tidak ditemukan atau sudah selesai." });
   res.json({ ok: true });
 });
 
 app.get("/api/download/:id/file", (req, res) => {
-  const history = store.getForUser(req.params.id, req.userId);
-  const full = history ? outputPathFor(req.params.id) : null;
+  const full = outputPathFor(req.params.id);
+  const history = store.get(req.params.id);
   if (!full || !history) return res.status(404).json({ error: "File tidak ditemukan atau sudah dihapus." });
   res.download(full, cleanFilename(history.filename, "video"));
 });
 
-app.get("/api/history", (req, res) => {
-  res.json(store.listForUser(req.userId, 30));
+app.get("/api/history", (_req, res) => {
+  res.json(store.list(30));
 });
 
 app.delete("/api/history/:id", (req, res) => {
-  const removed = store.removeForUser(req.params.id, req.userId);
-  if (!removed) return res.status(404).json({ error: "Riwayat tidak ditemukan." });
+  store.remove(req.params.id);
   res.json({ ok: true });
 });
 
