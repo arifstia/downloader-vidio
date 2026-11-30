@@ -25,6 +25,13 @@ SLOTS = threading.Semaphore(2)
 MAX_AGE = 3 * 3600
 
 FORMAT_VALUE_RE = re.compile(r"^[A-Za-z0-9_+.]{1,80}$")
+YOUTUBE_COOKIE_PATH = os.environ.get("YOUTUBE_COOKIES", "/etc/secrets/youtube-cookies.txt")
+
+
+def yt_cookie_opts():
+    if os.path.isfile(YOUTUBE_COOKIE_PATH):
+        return {"cookiefile": YOUTUBE_COOKIE_PATH}
+    return {}
 
 
 def normalize_url(raw):
@@ -210,6 +217,7 @@ def run_download(task_id, url, choice):
             "socket_timeout": 30,
             "retries": 2,
             "merge_output_format": "mp4",
+            **yt_cookie_opts(),
             "progress_hooks": [lambda d: progress_hook(task_id, d)],
         }
 
@@ -310,6 +318,7 @@ def api_info():
             "noplaylist": True,
             "socket_timeout": 20,
             "retries": 1,
+            **yt_cookie_opts(),
         }
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
