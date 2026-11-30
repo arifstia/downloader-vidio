@@ -25,6 +25,7 @@ SLOTS = threading.Semaphore(2)
 MAX_AGE = 3 * 3600
 
 FORMAT_VALUE_RE = re.compile(r"^[A-Za-z0-9_+.]{1,80}$")
+YT_EXTRACTOR_ARGS = {"youtube": {"player_client": ["android_vr"]}}
 
 
 def normalize_url(raw):
@@ -46,6 +47,8 @@ def friendly_error(exc):
     low = text.lower()
     if "unsupported url" in low or "no video" in low:
         return "Link ini belum didukung atau bukan halaman video."
+    if "not a bot" in low or "po token" in low or "sabr" in low:
+        return "YouTube sedang meminta verifikasi bot dari server. Coba lagi nanti atau pakai video dari platform lain."
     if "private" in low or "sign in" in low or "login" in low:
         return "Video ini private atau butuh login. Coba video yang bisa diakses publik."
     if "not found" in low or "404" in low or "unavailable" in low or "removed" in low:
@@ -208,6 +211,7 @@ def run_download(task_id, url, choice):
             "socket_timeout": 30,
             "retries": 2,
             "merge_output_format": "mp4",
+            "extractor_args": YT_EXTRACTOR_ARGS,
             "progress_hooks": [lambda d: progress_hook(task_id, d)],
         }
 
@@ -308,6 +312,7 @@ def api_info():
             "noplaylist": True,
             "socket_timeout": 20,
             "retries": 1,
+            "extractor_args": YT_EXTRACTOR_ARGS,
         }
         with yt_dlp.YoutubeDL(opts) as ydl:
             info = ydl.extract_info(url, download=False)
