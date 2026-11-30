@@ -1,164 +1,169 @@
----
-sdk: docker
-app_port: 5000
----
+# Video Downloader
 
-# Downloader video
+Website downloader video dan audio berbasis `yt-dlp`. Antarmuka memakai React + TypeScript + Tailwind CSS, backend memakai Node.js + Express, progres unduhan dikirim lewat Server-Sent Events (SSE), dan riwayat disimpan di SQLite.
 
-**Link final / Live URL:** https://downloader-vidio.onrender.com
+**English:** A video/audio downloader powered by yt-dlp. React + TypeScript + Tailwind on the frontend, Node.js + Express on the backend, real-time progress over SSE, and SQLite history.
 
-[🇮🇩 Bahasa Indonesia](#bahasa-indonesia) · [🇬🇧 English](#english)
+## Yang bisa dilakukan
 
----
+- Menganalisis link dari platform yang didukung `yt-dlp` tanpa daftar platform statis.
+- Menampilkan thumbnail, judul, kanal, durasi, platform, dan perkiraan ukuran file.
+- Memilih format yang benar-benar tersedia dari sumber: Best Available, 360p sampai 2160p, M4A, MP3, dan WAV.
+- Menggabungkan video + audio dengan FFmpeg dan menampilkan progres, kecepatan, serta sisa waktu secara langsung.
+- Membatalkan proses, menyimpan file, melihat riwayat, memproses ulang, dan menghapus riwayat.
+- File dibersihkan otomatis setelah 3 jam (bisa diatur lewat `RETENTION_HOURS`).
 
-## Bahasa Indonesia
+Pakai hanya untuk konten milikmu atau konten yang boleh kamu unduh.
 
-Website pengunduh video multi-platform berbasis Flask dan `yt-dlp`. Tempel link, lihat info videonya, pilih format dan kualitas, lalu unduh. Progresnya kelihatan langsung di halaman.
+## Arsitektur
 
-Akses produksi terbuka untuk umum, tanpa login.
+```text
+src/                    Frontend React + TypeScript + Tailwind
+server/app.js           Endpoint REST + static file
+server/downloader.js    Antrean unduhan, progress hook, SSE, pembatalan
+server/ytdlp.js         Spawn yt-dlp, deteksi format, pesan error
+server/security.js      Validasi URL, SSRF, format, nama file
+server/store.js         Riwayat SQLite
+server/config.js        Konfigurasi lewat environment variable
+storage/downloads/      File sementara hasil unduhan
+storage/history.sqlite  Database riwayat
+```
 
-### Fitur
+`yt-dlp` dipanggil lewat `child_process.spawn` dengan argumen terpisah. URL pengguna tidak pernah dirangkai menjadi perintah shell.
 
-- **Kualitas terbaik** — otomatis mengambil video dan audio terbaik sampai 1080p.
-- **MP4 / WebM 360p sampai 1080p** — format yang sudah berisi video dan audio sekaligus.
-- **MP4 HD** — video resolusi tinggi digabung dengan audio terbaik lewat ffmpeg.
-- **MP3 192 kbps** dan **M4A original** — audio saja.
-- Progress unduhan, pembatalan, dan tombol simpan file langsung dari browser.
+## Menjalankan secara lokal
 
-Format yang ditampilkan disusun dari data asli tiap video, jadi yang muncul bergantung pada apa yang disediakan situs sumber.
-
-### Menjalankan lokal
-
-Butuh Python 3, `yt-dlp`, dan `ffmpeg` (untuk menggabungkan video+audio serta konversi MP3).
+Butuh Node.js 20+, `yt-dlp`, dan `ffmpeg`.
 
 ```bash
-pip install -r requirements.txt
-chmod +x jalankan.sh
-./jalankan.sh
+./scripts/install.sh
+npm run dev
 ```
 
-Buka `http://localhost:5000` di browser. Kalau dijalankan di HP Termux, alamatnya tetap `localhost:5000` selama browser dan server di perangkat yang sama. Untuk diakses dari perangkat lain, ganti `host` di `app.py` sesuai IP jaringan.
+Buka `http://localhost:5173`. Vite akan meneruskan `/api` ke backend di port `8787`.
 
-### Deploy
-
-`render.yaml` sudah menyiapkan Render Blueprint berbasis Docker. File `Dockerfile` memasang ffmpeg, sedangkan gunicorn dipakai sebagai server produksi.
-
-1. Push repo ke GitHub.
-2. Di Render: **New → Blueprint**, pilih repo ini.
-3. Deploy. Alamatnya mengikuti nama service di `render.yaml`.
-
-### Pembaruan yt-dlp otomatis
-
-`.github/workflows/update-ytdlp.yml` jalan tiap hari pukul 03.00 UTC. Workflow ini mengecek versi terbaru yt-dlp di PyPI. Kalau beda dengan versi di `requirements.txt`, workflow yang commit dan push sendiri. Render lalu rebuild otomatis karena ada push ke `main`. Tidak perlu push manual dari HP.
-
-Tombol **Run workflow** di tab Actions juga bisa dipakai kalau mau cek sekarang juga.
-
-### Agar muncul di Google
-
-1. Buka [Google Search Console](https://search.google.com/search-console) dan verifikasi alamat `https://downloader-vidio.onrender.com` (cara termudah: **URL prefix** lalu ikuti petunjuk verifikasi).
-2. Di menu **Sitemaps**, kirim `sitemap.xml`. File ini sudah disajikan situs di `https://downloader-vidio.onrender.com/sitemap.xml`.
-3. Buka alamat utama di **URL Inspection**, lalu klik **Request indexing**.
-4. Sebarkan linknya di GitHub, media sosial, atau situs lain. Google menemukan halaman baru lewat tautan.
-5. Tunggu beberapa hari sampai minggu. Pengajuan indeks bukan jaminan langsung muncul, apalagi langsung ranking atas.
-
-Situs sudah menyediakan `robots.txt`, `sitemap.xml`, canonical URL, dan meta description. Ranking tetap bergantung pada kualitas dan tautan masuk, bukan cuma meta tag.
-
-### Catatan
-
-- File masuk ke folder `downloads/` dan otomatis dibersihkan setelah 3 jam.
-- Maksimal dua unduhan berjalan bersamaan; sisanya antre.
-- Link bertipe playlist diambil satu videonya saja.
-- Video private atau yang butuh login biasanya gagal. Itu batasan dari situs sumber, bukan bug.
-- Render free bisa tidur setelah beberapa menit tidak dipakai, jadi buka pertama bisa sedikit lama. Disk-nya juga sementara.
-
-### Struktur
-
-```
-app.py                 backend Flask + yt-dlp
-templates/index.html   tampilan utama
-static/style.css       gaya visual
-static/app.js          logika front-end dan polling progres
-Dockerfile             image produksi + ffmpeg
-render.yaml            konfigurasi Render Blueprint
-downloads/             hasil unduhan (dibuat otomatis)
-```
-
----
-
-## English
-
-A multi-platform video downloader built with Flask and `yt-dlp`. Paste a link, inspect the video information, pick a format and quality, then download. Progress is shown live on the page.
-
-The production site is open to everyone, no login required.
-
-### Features
-
-- **Best quality** — automatically picks the best video and audio up to 1080p.
-- **MP4 / WebM 360p to 1080p** — formats that already contain video and audio together.
-- **MP4 HD** — high-resolution video merged with the best audio stream via ffmpeg.
-- **MP3 192 kbps** and **original M4A** — audio only.
-- Download progress, cancellation, and a save button, all in the browser.
-
-The available formats come from each video's actual metadata, so what you see depends on what the source site provides.
-
-### Run locally
-
-You need Python 3, `yt-dlp`, and `ffmpeg` (for merging video/audio and converting to MP3).
+Untuk mode produksi lokal:
 
 ```bash
-pip install -r requirements.txt
-chmod +x jalankan.sh
-./jalankan.sh
+npm run build
+npm start
 ```
 
-Open `http://localhost:5000` in your browser. On Termux, the address stays `localhost:5000` as long as the browser and server are on the same device. To reach it from another device, change `host` in `app.py` to your network IP.
+Buka `http://localhost:8787`.
 
-### Deployment
+Kalau `yt-dlp` atau `ffmpeg` belum ada:
 
-`render.yaml` defines a Docker-based Render Blueprint. The `Dockerfile` installs ffmpeg, and gunicorn serves the app in production.
-
-1. Push the repo to GitHub.
-2. In Render: **New → Blueprint**, then select this repo.
-3. Deploy. The URL follows the service name in `render.yaml`.
-
-### Automatic yt-dlp updates
-
-`.github/workflows/update-ytdlp.yml` runs every day at 03:00 UTC. It checks the latest yt-dlp version on PyPI. If it differs from the version in `requirements.txt`, the workflow commits and pushes the change itself. Render then rebuilds automatically because of the push to `main`. No manual push from your phone is needed.
-
-You can also use the **Run workflow** button in the Actions tab to check immediately.
-
-### Getting discovered on Google
-
-1. Open [Google Search Console](https://search.google.com/search-console) and verify `https://downloader-vidio.onrender.com` (the simplest route is **URL prefix**, then follow the verification steps).
-2. Under **Sitemaps**, submit `sitemap.xml`. The site already serves it at `https://downloader-vidio.onrender.com/sitemap.xml`.
-3. Open the homepage in **URL Inspection**, then click **Request indexing**.
-4. Share the link on GitHub, social media, or other sites. Google finds new pages through links.
-5. Wait a few days to a few weeks. Requesting indexing is not a guarantee of immediate inclusion, let alone a top ranking.
-
-The site already provides `robots.txt`, `sitemap.xml`, a canonical URL, and a meta description. Ranking still depends on content quality and incoming links, not just meta tags.
-
-### Notes
-
-- Files go into `downloads/` and are cleaned up after 3 hours.
-- At most two downloads run at once; the rest wait in a queue.
-- Playlist links download a single video only.
-- Private or login-required videos usually fail. That is a limitation of the source site, not a bug.
-- The free Render plan may sleep after a few minutes of inactivity, so the first open can be slow. Its disk is temporary too.
-
-### Structure
-
-```
-app.py                 Flask + yt-dlp backend
-templates/index.html   main page
-static/style.css       styling
-static/app.js          front-end logic and progress polling
-Dockerfile             production image + ffmpeg
-render.yaml            Render Blueprint config
-downloads/             downloaded files (created automatically)
+```bash
+# Debian / Ubuntu
+sudo apt update && sudo apt install -y ffmpeg python3-pip
+pip install -U yt-dlp
 ```
 
----
+Cek versi lewat `GET /api/health`. Perbarui `yt-dlp` dengan `npm run update:ytdlp`.
 
-## Copyright / Hak cipta
+## API
 
-© 2027 arif_sepsi
+| Method | Endpoint | Fungsi |
+| --- | --- | --- |
+| `GET` | `/api/health` | Status server dan versi yt-dlp |
+| `POST` | `/api/analyze` | Analisis URL, mengembalikan metadata dan format |
+| `POST` | `/api/download` | Mulai unduhan, mengembalikan `task id` |
+| `GET` | `/api/download/:id/progress` | SSE progres unduhan |
+| `POST` | `/api/download/:id/cancel` | Membatalkan unduhan |
+| `GET` | `/api/download/:id/file` | Mengambil file hasil unduhan |
+| `GET` | `/api/history` | Daftar riwayat |
+| `DELETE` | `/api/history/:id` | Menghapus entri riwayat |
+
+Contoh:
+
+```bash
+curl -sS -H 'Content-Type: application/json' \
+  -d '{"url":"https://youtube.com/shorts/-rajCmNroEQ"}' \
+  http://localhost:8787/api/analyze
+```
+
+## Keamanan
+
+- Hanya `http` dan `https`, tanpa username/password di URL.
+- DNS host dicek dan alamat internal/private (SSRF) ditolak.
+- Format divalidasi terhadap daftar yang dikenal, bukan string bebas.
+- Nama file dibersihkan sebelum dipakai; tidak ada akses filesystem dari input pengguna.
+- `spawn` dengan argumen terpisah, tanpa shell dan tanpa injeksi perintah.
+- Rate limit 40 permintaan per 15 menit per IP.
+- Batas ukuran file, durasi, dan jumlah unduhan bersamaan lewat environment variable.
+- Tidak ada fitur untuk melewati DRM, paywall, login, atau pembatasan akses.
+
+## Konfigurasi
+
+Salin `.env.example` ke `.env` lalu sesuaikan. Yang paling sering diubah:
+
+| Variable | Default | Arti |
+| --- | --- | --- |
+| `PORT` | `8787` | Port backend |
+| `MAX_CONCURRENT` | `2` | Jumlah unduhan bersamaan |
+| `MAX_BYTES` | `524288000` | Batas ukuran file (500 MB) |
+| `MAX_DURATION` | `7200` | Batas durasi video (2 jam) |
+| `RETENTION_HOURS` | `3` | Lama file disimpan |
+| `YTDLP_BIN` | `yt-dlp` | Path executable yt-dlp |
+
+## Deploy Docker
+
+```bash
+docker compose up -d --build
+docker compose logs -f
+```
+
+Aplikasi tersedia di `http://IP_SERVER:8787`. Volume `./storage` menyimpan file dan database supaya tidak hilang saat container dibuat ulang.
+
+## Deploy VPS Linux
+
+```bash
+# 1. Pasang dependensi sistem
+sudo apt update && sudo apt install -y nodejs npm ffmpeg python3-pip nginx
+pip install -U yt-dlp
+
+# 2. Ambil project dan siapkan aplikasi
+git clone <repo> /opt/video-downloader
+cd /opt/video-downloader
+npm ci && npm run build
+
+# 3. Jalankan dengan process manager
+sudo npm install -g pm2
+pm2 start scripts/run.sh --name uvd
+pm2 save && pm2 startup
+```
+
+Contoh reverse proxy Nginx:
+
+```nginx
+server {
+    listen 80;
+    server_name domain-kamu.com;
+
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_buffering off;
+    }
+}
+```
+
+`proxy_buffering off` penting supaya SSE tidak tertahan di Nginx. Tambahkan HTTPS dengan `certbot --nginx`.
+
+## Testing
+
+```bash
+npm test
+npm run build
+```
+
+Tes mencakup validasi URL, validasi format, sanitasi nama file, penerjemahan error, dan deteksi format. Alur unduhan juga sudah diuji langsung dengan video publik: analisis, MP4, MP3, SSE, pembatalan, riwayat, dan pengambilan file.
+
+## Catatan platform
+
+Beberapa platform, termasuk YouTube, kadang menolak IP data center dengan pesan verifikasi bot. Itu bukan masalah browser atau file privat. Bila terjadi, pesan error di UI akan menjelaskannya. Solusinya ada di sisi server, misalnya memperbarui `yt-dlp`, memakai jaringan dengan reputasi IP yang baik, atau mengubah strategi akses sesuai ketentuan platform.
+
+© 2026-2027 arif_sepsi

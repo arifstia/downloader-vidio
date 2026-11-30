@@ -1,0 +1,16 @@
+services:
+  downloader:
+    build: .
+    container_name: video-downloader
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./storage:/app/storage
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      MAX_CONCURRENT: 2
+      MAX_BYTES: 524288000
+      MAX_DURATION: 7200
+      RETENTION_HOURS: 3

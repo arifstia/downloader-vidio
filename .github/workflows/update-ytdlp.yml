@@ -19,23 +19,20 @@ jobs:
         id: cek
         run: |
           latest=$(curl -fsSL https://pypi.org/pypi/yt-dlp/json | python3 -c 'import json,sys; print(json.load(sys.stdin)["info"]["version"])')
-          current=$(sed -n 's/^yt-dlp==//p' requirements.txt | head -n 1)
+          current=$(sed -n 's/.*yt-dlp==\([^ ]*\).*/\1/p' Dockerfile | head -n 1)
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
           echo "current=$current" >> "$GITHUB_OUTPUT"
-          if [ "$latest" != "$current" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-          fi
-          echo "yt-dlp terpasang: $current | terbaru: $latest"
 
-      - name: Commit versi baru
-        if: steps.cek.outputs.changed == 'true'
+      - name: Perbarui Dockerfile
+        if: steps.cek.outputs.latest != steps.cek.outputs.current
         run: |
-          sed -i "s/^yt-dlp==.*/yt-dlp==${{ steps.cek.outputs.latest }}/" requirements.txt
+          sed -i -E "s/yt-dlp==[^ ]+/yt-dlp==${{ steps.cek.outputs.latest }}/" Dockerfile
+
+      - name: Commit perubahan
+        if: steps.cek.outputs.latest != steps.cek.outputs.current
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add requirements.txt
-          git commit -m "chore: perbarui yt-dlp ke ${{ steps.cek.outputs.latest }}"
+          git add Dockerfile
+          git commit -m "Perbarui yt-dlp ke ${{ steps.cek.outputs.latest }}"
           git push
-          echo "yt-dlp diperbarui ke ${{ steps.cek.outputs.latest }}"
