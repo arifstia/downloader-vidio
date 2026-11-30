@@ -26,6 +26,9 @@ MAX_AGE = 3 * 3600
 
 FORMAT_VALUE_RE = re.compile(r"^[A-Za-z0-9_+.]{1,80}$")
 YOUTUBE_COOKIE_PATH = os.environ.get("YOUTUBE_COOKIES", "/etc/secrets/youtube-cookies.txt")
+YT_EXTRACTOR_ARGS = {
+    "youtube": {"player_client": ["tv", "web_embedded"], "player_skip": ["webpage"]}
+}
 
 
 def yt_cookie_opts():
@@ -217,6 +220,7 @@ def run_download(task_id, url, choice):
             "socket_timeout": 30,
             "retries": 2,
             "merge_output_format": "mp4",
+            "extractor_args": YT_EXTRACTOR_ARGS,
             **yt_cookie_opts(),
             "progress_hooks": [lambda d: progress_hook(task_id, d)],
         }
@@ -318,6 +322,7 @@ def api_info():
             "noplaylist": True,
             "socket_timeout": 20,
             "retries": 1,
+            "extractor_args": YT_EXTRACTOR_ARGS,
             **yt_cookie_opts(),
         }
         with yt_dlp.YoutubeDL(opts) as ydl:
