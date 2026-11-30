@@ -25,7 +25,7 @@ SLOTS = threading.Semaphore(2)
 MAX_AGE = 3 * 3600
 
 FORMAT_VALUE_RE = re.compile(r"^[A-Za-z0-9_+.]{1,80}$")
-YT_EXTRACTOR_ARGS = {"youtube": {"player_client": ["android_vr"]}}
+YT_EXTRACTOR_ARGS = {"youtube": {"player_client": ["tv", "tv_simply", "android_vr", "web_safari", "mweb"]}}
 
 
 def normalize_url(raw):
