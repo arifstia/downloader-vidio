@@ -24,14 +24,20 @@ db.exec(`
   )
 `);
 
+const columns = db.prepare("PRAGMA table_info(downloads)").all();
+if (!columns.some((column) => column.name === "user_id")) {
+  db.exec("ALTER TABLE downloads ADD COLUMN user_id TEXT NOT NULL DEFAULT ''");
+}
+
 export const store = {
   add(entry) {
     db.prepare(
       `INSERT INTO downloads
-       (id, url, title, thumbnail, platform, format_id, label, resolution, filename, size, status, error, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (id, user_id, url, title, thumbnail, platform, format_id, label, resolution, filename, size, status, error, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       entry.id,
+      entry.userId || "",
       entry.url,
       entry.title,
       entry.thumbnail || "",
@@ -63,8 +69,22 @@ export const store = {
     return db.prepare("SELECT * FROM downloads ORDER BY created_at DESC LIMIT ?").all(limit);
   },
 
+  getForUser(id, userId) {
+    return db.prepare("SELECT * FROM downloads WHERE id = ? AND user_id = ?").get(id, userId) || null;
+  },
+
+  listForUser(userId, limit = 30) {
+    return db
+      .prepare("SELECT * FROM downloads WHERE user_id = ? ORDER BY created_at DESC LIMIT ?")
+      .all(userId, limit);
+  },
+
   remove(id) {
     db.prepare("DELETE FROM downloads WHERE id = ?").run(id);
+  },
+
+  removeForUser(id, userId) {
+    return db.prepare("DELETE FROM downloads WHERE id = ? AND user_id = ?").run(id, userId).changes > 0;
   },
 
   removeOld(cutoff) {

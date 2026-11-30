@@ -46,6 +46,13 @@ function update(task, patch, notify = true) {
   if (notify) broadcast(task);
 }
 
+export function isOwner(id, userId) {
+  const active = tasks.get(id);
+  if (active) return active.userId === userId;
+  const history = store.get(id);
+  return Boolean(history && history.user_id === userId);
+}
+
 export function getTask(id) {
   const active = tasks.get(id);
   if (active) return snapshot(active);
@@ -223,10 +230,11 @@ function pump() {
   }
 }
 
-export function startDownload({ url, formatId, title, thumbnail, platform, label, resolution }) {
+export function startDownload({ url, formatId, title, thumbnail, platform, label, resolution, userId }) {
   const id = randomUUID();
   const task = {
     id,
+    userId,
     status: "queued",
     phase: "Menunggu antrean...",
     percent: 0,
@@ -244,6 +252,7 @@ export function startDownload({ url, formatId, title, thumbnail, platform, label
   setTimeout(() => tasks.delete(id), 10 * 60 * 1000).unref();
   store.add({
     id,
+    userId,
     url,
     title: title || "Tanpa judul",
     thumbnail: thumbnail || "",
