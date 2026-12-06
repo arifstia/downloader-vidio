@@ -9,7 +9,7 @@ FROM node:22-slim
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
   && apt-get install -y --no-install-recommends ffmpeg python3 python3-pip ca-certificates curl \
-  && pip install --break-system-packages --no-cache-dir yt-dlp==2026.11.23 \
+  && pip install --break-system-packages --no-cache-dir yt-dlp==2026.12.6 \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
